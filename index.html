@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>القائمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bd:#2C1810;--bm:#5C3317;--bw:#8B4513;--bl:#C4956A;
+  --cr:#F5E6D3;--cl:#FDF6EE;
+  --mv:#C4748C;--mvl:#E8A0B4;--mvp:#F5D5E0;--mvd:#8B4A5C;
+  --gd:#D4A853;--gdl:#F0C878;--td:#1A0A05;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--cl);color:var(--td);min-height:100vh;}
+
+.cafe-header{background:linear-gradient(160deg,var(--bd) 0%,var(--bm) 60%,var(--bw) 100%);padding:40px 20px 50px;text-align:center;position:relative;overflow:hidden;}
+.cafe-header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(196,116,140,.15) 0%,transparent 60%);}
+.logo-wrap{width:110px;height:110px;border-radius:50%;background:var(--cl);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;border:4px solid var(--gd);box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden;position:relative;z-index:1;}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;}
+.cafe-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--cl);position:relative;z-index:1;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.cafe-tag{color:var(--gdl);font-size:12px;margin-top:6px;position:relative;z-index:1;letter-spacing:2px;text-transform:uppercase;}
+.decor{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:14px;position:relative;z-index:1;}
+.decor::before,.decor::after{content:'';flex:1;max-width:70px;height:1px;background:var(--gd);opacity:.6;}
+
+.cat-bar{background:var(--bd);padding:12px 16px;display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:50;}
+.cat-bar::-webkit-scrollbar{display:none;}
+.cat-tab{background:none;border:1.5px solid var(--bl);color:var(--bl);padding:7px 18px;border-radius:30px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .25s;}
+.cat-tab.active{background:var(--mv);border-color:var(--mv);color:#fff;box-shadow:0 2px 12px rgba(196,116,140,.5);}
+
+.menu-body{padding:20px 16px 40px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--bm);margin:26px 0 14px;display:flex;align-items:center;gap:10px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--bl);opacity:.4;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 14px rgba(92,51,23,.1);transition:transform .2s,box-shadow .2s;border:1px solid rgba(196,117,140,.12);}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(92,51,23,.18);}
+.cimg{width:100%;aspect-ratio:4/3;background:var(--mvp);display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden;}
+.cimg img{width:100%;height:100%;object-fit:cover;}
+.cbody{padding:12px 12px 14px;}
+.cname{font-weight:700;font-size:14px;color:var(--td);margin-bottom:4px;line-height:1.3;}
+.cdesc{font-size:11.5px;color:#888;line-height:1.5;margin-bottom:8px;min-height:17px;}
+.cprice{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--mvd);}
+.cprice span{font-size:11px;font-family:'Cairo',sans-serif;font-weight:400;color:#aaa;}
+.empty{text-align:center;color:#bbb;font-size:14px;padding:60px 20px;}
+.loading{text-align:center;padding:60px 20px;color:var(--bm);}
+.loading .spin{font-size:40px;display:block;animation:spin 1.5s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-msg{background:#fff3f3;border:1px solid #ffcccc;border-radius:12px;padding:16px;text-align:center;color:#c0392b;font-size:13px;margin:20px;}
+</style>
+</head>
+<body>
+
+<div class="cafe-header">
+  <div class="logo-wrap" id="logo-wrap"><span style="font-size:42px">☕</span></div>
+  <div class="cafe-name" id="cafe-name">جاري التحميل...</div>
+  <div class="cafe-tag" id="cafe-tag"></div>
+  <div class="decor"><span style="color:var(--gd);font-size:18px">✦</span></div>
+</div>
+
+<div class="cat-bar" id="cat-bar">
+  <button class="cat-tab active" onclick="filterCat('all',this)">الكل</button>
+</div>
+
+<div class="menu-body" id="menu-body">
+  <div class="loading"><span class="spin">☕</span><p style="margin-top:14px;font-size:14px;color:var(--bm)">جاري تحميل القائمة...</p></div>
+</div>
+
+<script>
+var API_KEY = '$2a$10$Y8i3m2XXAgpaxPcd9.utveXGF8ccgTZzrn7eDgW9w.BvgIiTz9JpS';
+var BIN_ID = '6a18e11021f9ee59d297a64b';
+var D = {cafe:{name:'',tagline:'',logo:''},categories:[],items:[]};
+var activeCat = 'all';
+
+function loadData() {
+  fetch('https://api.jsonbin.io/v3/b/' + BIN_ID + '/latest', {
+    headers: {'X-Master-Key': API_KEY}
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(json){
+    D = json.record;
+    render();
+  })
+  .catch(function(){
+    document.getElementById('menu-body').innerHTML = '<div class="error-msg">⚠️ تعذّر تحميل القائمة. تحقق من الاتصال.</div>';
+  });
+}
+
+function render() {
+  // Cafe info
+  document.getElementById('cafe-name').textContent = D.cafe.name || 'القائمة';
+  document.getElementById('cafe-tag').textContent = D.cafe.tagline || '';
+  if (D.cafe.logo) {
+    document.getElementById('logo-wrap').innerHTML = '<img src="'+D.cafe.logo+'" alt="logo">';
+  }
+  // Cat bar
+  var bar = document.getElementById('cat-bar');
+  bar.innerHTML = '<button class="cat-tab active" onclick="filterCat(\'all\',this)">الكل</button>';
+  for (var i=0;i<D.categories.length;i++) {
+    var c=D.categories[i];
+    bar.innerHTML += '<button class="cat-tab" onclick="filterCat('+c.id+',this)">'+c.emoji+' '+c.name+'</button>';
+  }
+  renderMenu();
+}
+
+function filterCat(id, btn) {
+  activeCat = id;
+  var tabs = document.querySelectorAll('.cat-tab');
+  for (var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function renderMenu() {
+  var el = document.getElementById('menu-body');
+  var filtered = activeCat==='all' ? D.items : D.items.filter(function(i){return i.catId==activeCat;});
+  if (!filtered.length) { el.innerHTML='<div class="empty">☕ لا توجد منتجات في هذه الفئة</div>'; return; }
+  var h='';
+  if (activeCat==='all' && D.categories.length) {
+    for (var c=0;c<D.categories.length;c++) {
+      var cat=D.categories[c];
+      var ci=D.items.filter(function(i){return i.catId==cat.id;});
+      if (!ci.length) continue;
+      h+='<div class="sec-title"><span>'+cat.emoji+'</span>'+cat.name+'</div><div class="grid">';
+      for (var i=0;i<ci.length;i++) h+=card(ci[i]);
+      h+='</div>';
+    }
+    var unc=D.items.filter(function(i){var f=false;for(var j=0;j<D.categories.length;j++){if(D.categories[j].id==i.catId){f=true;break;}}return !f;});
+    if (unc.length){h+='<div class="sec-title"><span>🍽️</span>أخرى</div><div class="grid">';for(var i=0;i<unc.length;i++)h+=card(unc[i]);h+='</div>';}
+  } else {
+    h='<div class="grid">'; for(var i=0;i<filtered.length;i++) h+=card(filtered[i]); h+='</div>';
+  }
+  el.innerHTML=h;
+}
+
+function card(it) {
+  var img=it.img?'<div class="cimg"><img src="'+it.img+'" alt="'+it.name+'" loading="lazy"></div>':'<div class="cimg">🍽️</div>';
+  return '<div class="card">'+img+'<div class="cbody"><div class="cname">'+it.name+'</div><div class="cdesc">'+(it.desc||'')+'</div><div class="cprice">'+it.price+' <span>'+it.currency+'</span></div></div></div>';
+}
+
+loadData();
+</script>
+</body>
+</html>
